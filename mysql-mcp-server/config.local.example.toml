@@ -2,6 +2,9 @@ host = "127.0.0.1"
 port = 3306
 user = "readonly_user"
 password = "readonly_password"
+# database 为可选项：
+#   - 配置后作为 query_readonly 的默认库，schema://tables 也只展示该库
+#   - 不配置则不指定默认库，可通过工具列出并查询服务器上任意 database
 database = "app_db"
 connect_timeout = 10
 max_limit = 1000

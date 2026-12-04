@@ -14,7 +14,7 @@ class MySQLConfig:
     port: int
     user: str
     password: str
-    database: str
+    database: str | None = None
     connect_timeout: int = 10
     max_limit: int = 1000
 
@@ -32,7 +32,7 @@ def load_config(base_dir: str | Path | None = None) -> MySQLConfig:
         port=int(os.getenv("MYSQL_PORT", "3306")),
         user=_require_env("MYSQL_USER"),
         password=_require_env("MYSQL_PASSWORD"),
-        database=_require_env("MYSQL_DATABASE"),
+        database=os.getenv("MYSQL_DATABASE") or None,
         connect_timeout=int(os.getenv("MYSQL_CONNECT_TIMEOUT", "10")),
         max_limit=int(os.getenv("MYSQL_MAX_LIMIT", "1000")),
     )
@@ -60,7 +60,7 @@ def _load_from_file(path: Path) -> MySQLConfig:
         port=int(data.get("port", 3306)),
         user=_require_key(data, "user", path),
         password=_require_key(data, "password", path),
-        database=_require_key(data, "database", path),
+        database=_optional_key(data, "database"),
         connect_timeout=int(data.get("connect_timeout", 10)),
         max_limit=int(data.get("max_limit", 1000)),
     )
@@ -77,4 +77,11 @@ def _require_key(data: dict[str, Any], name: str, path: Path) -> str:
     value = data.get(name)
     if value in (None, ""):
         raise RuntimeError(f"Missing required key `{name}` in {path}")
+    return str(value)
+
+
+def _optional_key(data: dict[str, Any], name: str) -> str | None:
+    value = data.get(name)
+    if value in (None, ""):
+        return None
     return str(value)

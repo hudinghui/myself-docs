@@ -4,7 +4,7 @@ Version: 0.1.0
 Summary: A readonly MySQL MCP server exposing schema metadata and query tools.
 Requires-Python: >=3.11
 Description-Content-Type: text/markdown
-Requires-Dist: mcp>=1.0.0
+Requires-Dist: mcp<2.0.0,>=1.2.0
 Requires-Dist: mysql-connector-python>=9.0.0
 
 # MySQL Readonly MCP Server

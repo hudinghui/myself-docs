@@ -9,7 +9,7 @@ description = "A readonly MySQL MCP server exposing schema metadata and query to
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-  "mcp>=1.0.0",
+  "mcp>=1.2.0,<2.0.0",
   "mysql-connector-python>=9.0.0",
 ]
 

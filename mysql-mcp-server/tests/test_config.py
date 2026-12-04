@@ -70,6 +70,43 @@ class LoadConfigTests(unittest.TestCase):
         self.assertEqual(config.connect_timeout, 20)
         self.assertEqual(config.max_limit, 600)
 
+    def test_toml_without_database_defaults_to_none(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = pathlib.Path(tmpdir)
+            (root / "config.local.toml").write_text(
+                textwrap.dedent(
+                    """
+                    host = "127.0.0.1"
+                    user = "readonly_file"
+                    password = "secret_file"
+                    """
+                ).strip()
+            )
+
+            config = load_config(root)
+
+        self.assertIsNone(config.database)
+
+    def test_env_without_database_defaults_to_none(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = pathlib.Path(tmpdir)
+            previous = {name: os.getenv(name) for name in _CONFIG_ENV_VARS}
+            try:
+                os.environ["MYSQL_HOST"] = "192.168.1.10"
+                os.environ["MYSQL_USER"] = "readonly_env"
+                os.environ["MYSQL_PASSWORD"] = "secret_env"
+                os.environ.pop("MYSQL_DATABASE", None)
+
+                config = load_config(root)
+            finally:
+                for name, value in previous.items():
+                    if value is None:
+                        os.environ.pop(name, None)
+                    else:
+                        os.environ[name] = value
+
+        self.assertIsNone(config.database)
+
 
 _CONFIG_ENV_VARS = (
     "MYSQL_HOST",

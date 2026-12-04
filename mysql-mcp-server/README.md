@@ -4,8 +4,12 @@
 
 ## Features
 
-- MCP `resource`: `schema://tables`
-- MCP `tool`: `query_readonly(sql, limit=200)`
+- MCP `resource`: `schema://tables`（配置了默认库则只展示该库；未配置则展示所有非系统库）
+- MCP `tool`: `list_databases()` —— 列出服务器上所有 database
+- MCP `tool`: `list_tables(database)` —— 列出指定 database 下的所有表
+- MCP `tool`: `describe_database(database)` —— 返回指定 database 下所有表的列结构
+- MCP `tool`: `query_readonly(sql, database="", limit=200)` —— 只读查询，可指定任意 database
+- `database` 为可选配置，不再局限于单个库
 - 只允许 `SELECT`、`WITH`、`EXPLAIN`
 - 拒绝多语句执行
 - 通过 `fetchmany()` 限制返回行数
@@ -39,6 +43,7 @@ host = "127.0.0.1"
 port = 3306
 user = "readonly_user"
 password = "readonly_password"
+# database 可选；不填则不指定默认库，可列出并查询任意 database
 database = "app_db"
 connect_timeout = 10
 max_limit = 1000
@@ -55,6 +60,7 @@ export MYSQL_HOST=127.0.0.1
 export MYSQL_PORT=3306
 export MYSQL_USER=readonly_user
 export MYSQL_PASSWORD=readonly_password
+# MYSQL_DATABASE 可选；不设置则不指定默认库，可列出并查询任意 database
 export MYSQL_DATABASE=app_db
 export MYSQL_CONNECT_TIMEOUT=10
 export MYSQL_MAX_LIMIT=1000
